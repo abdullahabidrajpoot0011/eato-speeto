@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eato Speeto – Menu</title>
+<style>
+:root{--bg:#fff8ef;--card:#fff;--ink:#2b1d14;--mute:#7a6a5c;--acc:#d9480f;--acc2:#25d366;--line:#f0e2d0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b130e;--card:#2a1d15;--ink:#fbeedd;--mute:#b9a591;--acc:#ff8a4c;--line:#3b2a1f}}
+:root[data-theme="dark"]{--bg:#1b130e;--card:#2a1d15;--ink:#fbeedd;--mute:#b9a591;--acc:#ff8a4c;--line:#3b2a1f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:110px}
+header{text-align:center;padding:28px 16px 12px}
+h1{margin:0;font-size:2rem;letter-spacing:.5px;color:var(--acc)}
+.sub{color:var(--mute);margin:4px 0 12px;font-size:.95rem}
+.table{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:600}
+.table input{width:56px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;font:inherit;background:var(--bg);color:var(--ink);text-align:center}
+main{max-width:640px;margin:0 auto;padding:8px 14px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.name{font-weight:700;font-size:1.05rem}
+.info{display:flex;align-items:center;gap:12px}
+.pic{width:60px;height:60px;flex:none}
+.pic svg{width:100%;height:100%;display:block}
+.price{color:var(--mute);font-size:.9rem;margin-top:2px}
+button{font:inherit;cursor:pointer;border:0}
+.add{background:var(--acc);color:#fff;font-weight:700;padding:9px 18px;border-radius:10px}
+.qty{display:flex;align-items:center;gap:10px}
+.qty button{width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;font-size:1.2rem;font-weight:700}
+.qty span{min-width:20px;text-align:center;font-weight:700}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:100%}
+.total{font-weight:700;line-height:1.2}
+.total small{display:block;color:var(--mute);font-weight:500}
+.wa{background:var(--acc2);color:#06361a;font-weight:800;padding:12px 18px;border-radius:12px}
+.wa:disabled{opacity:.45;cursor:not-allowed}
+</style>
+</head>
+<body>
+<header>
+  <h1>Eato Speeto</h1>
+  <p class="sub">Tap Add, then order on WhatsApp. All prices are per plate.</p>
+  <div class="table">Table <input id="tbl" inputmode="numeric" maxlength="4" placeholder="–" aria-label="Table number"></div>
+</header>
+<main id="menu"></main>
+<div class="bar">
+  <div class="total"><span id="tot">Rs 0</span><small id="cnt">No items yet</small></div>
+  <button class="wa" id="send" disabled>Order on WhatsApp</button>
+</div>
+<script>
+var WA="923267260011";
+var ITEMS=[["Chai",100],["Chai Gur",150],["Roti",20],["Naan",25],["Daal Chana",200],["Chicken Qorma",500],["Chicken Qeema",550],["Mutton",800],["Beef",650]];
+var BG='<rect width="64" height="64" rx="12" fill="#ffe9cf"/>';
+function S(x){return '<span class="pic"><svg viewBox="0 0 64 64" aria-hidden="true">'+BG+x+'</svg></span>';}
+function bowl(c,x){return S('<path d="M10 30c0 16 10 24 22 24s22-8 22-24z" fill="#f4efe8"/><ellipse cx="32" cy="30" rx="22" ry="7" fill="#d9d2c8"/><ellipse cx="32" cy="30" rx="19" ry="5" fill="'+c+'"/>'+x);}
+function cup(c,x){return S('<path d="M16 26h26v12c0 8-5 14-13 14s-13-6-13-14z" fill="#fff" stroke="#e2d3bf"/><ellipse cx="29" cy="26" rx="13" ry="3.5" fill="'+c+'"/><path d="M42 30h4a5 5 0 010 10h-5" fill="none" stroke="#fff" stroke-width="3"/><path d="M23 20c-3-3 3-5 0-8M30 20c-3-3 3-5 0-8M37 20c-3-3 3-5 0-8" fill="none" stroke="#b9a591" stroke-width="2" stroke-linecap="round"/>'+(x||''));}
+function dot(x,y,r,f){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'"/>';}
+var ICONS=[
+function(){return cup('#c98a4b');},
+function(){return cup('#a8561a','<rect x="46" y="46" width="11" height="10" rx="2" fill="#7a3f0e"/>');},
+function(){return S('<circle cx="32" cy="32" r="21" fill="#e7c58a"/>'+dot(24,26,3,'#c18b45')+dot(38,24,2.5,'#c18b45')+dot(40,38,3.5,'#c18b45')+dot(25,40,2.5,'#c18b45'));},
+function(){return S('<path d="M32 8c14 10 18 22 14 34-3 9-9 14-14 14S21 51 18 42C14 30 18 18 32 8z" fill="#efd29a"/>'+dot(30,24,2.5,'#a86a2a')+dot(37,36,3,'#a86a2a')+dot(27,40,2,'#a86a2a')+dot(33,48,2,'#a86a2a'));},
+function(){return bowl('#e0a82e',dot(24,30,1.5,'#b9821a')+dot(31,28,1.5,'#b9821a')+dot(38,31,1.5,'#b9821a')+dot(34,29,2,'#5aa13a')+dot(27,32,1.5,'#5aa13a'));},
+function(){return bowl('#e8892c','<ellipse cx="25" cy="30" rx="4" ry="2.5" fill="#f3d9a8"/><ellipse cx="35" cy="31" rx="4" ry="2.5" fill="#f3d9a8"/><ellipse cx="31" cy="28" rx="3.5" ry="2" fill="#f3d9a8"/>');},
+function(){return bowl('#a8451f',dot(24,30,1.4,'#6e2a12')+dot(29,28,1.4,'#6e2a12')+dot(34,31,1.4,'#6e2a12')+dot(38,29,1.4,'#6e2a12')+dot(31,32,1.4,'#6e2a12')+'<path d="M40 26l8-8" stroke="#3f9a2e" stroke-width="3" stroke-linecap="round"/>');},
+function(){return bowl('#8a2a14','<ellipse cx="27" cy="29" rx="5" ry="2.5" fill="#e9c9a0"/>'+dot(21,29,2,'#fff')+'<ellipse cx="37" cy="31" rx="4" ry="2.2" fill="#e9c9a0"/>'+dot(42,31,1.8,'#fff'));},
+function(){return bowl('#5a2c18','<ellipse cx="25" cy="29" rx="4" ry="2.5" fill="#8b4a2b"/><ellipse cx="35" cy="30" rx="4.5" ry="2.5" fill="#8b4a2b"/><ellipse cx="31" cy="32" rx="3" ry="1.8" fill="#8b4a2b"/>');}
+];
+var cart={};
+function getTable(){
+  var t="";
+  try{var q=new URLSearchParams(location.search).get("table");if(q)t=q;}catch(e){}
+  if(!t){var m=(location.hash||"").match(/(\d+)/);if(m)t=m[1];}
+  return t.replace(/[^\w-]/g,"").slice(0,4);
+}
+var tbl=document.getElementById("tbl");
+tbl.value=getTable();
+window.addEventListener("hashchange",function(){var t=getTable();if(t)tbl.value=t;});
+function render(){
+  var h="",total=0,n=0;
+  ITEMS.forEach(function(it,i){
+    var q=cart[i]||0;total+=q*it[1];n+=q;
+    h+='<div class="item"><div class="info">'+ICONS[i]()+'<div><div class="name">'+it[0]+'</div><div class="price">Rs '+it[1]+' / plate</div></div></div>'+
+    (q?'<div class="qty"><button data-m="'+i+'" aria-label="Remove one">−</button><span>'+q+'</span><button data-p="'+i+'" aria-label="Add one">+</button></div>'
+      :'<button class="add" data-p="'+i+'">Add</button>')+'</div>';
+  });
+  document.getElementById("menu").innerHTML=h;
+  document.getElementById("tot").textContent="Rs "+total;
+  document.getElementById("cnt").textContent=n?n+" plate"+(n>1?"s":""):"No items yet";
+  document.getElementById("send").disabled=!n;
+}
+document.getElementById("menu").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.p!==undefined){var i=b.dataset.p;cart[i]=(cart[i]||0)+1;}
+  if(b.dataset.m!==undefined){var j=b.dataset.m;cart[j]=Math.max(0,(cart[j]||0)-1);}
+  render();
+});
+document.getElementById("send").addEventListener("click",function(){
+  var t=tbl.value.trim(),total=0,lines=[];
+  ITEMS.forEach(function(it,i){var q=cart[i]||0;if(q){total+=q*it[1];lines.push("• "+it[0]+" x"+q+" = Rs "+(q*it[1]));}});
+  var msg="*New Order – Eato Speeto*\nTable: "+(t||"not given")+"\n\n"+lines.join("\n")+"\n\n*Total: Rs "+total+"*";
+  var url="https://wa.me/"+WA+"?text="+encodeURIComponent(msg);
+  var w=window.open(url,"_blank");
+  if(!w){location.href=url;}
+});
+render();
+</script>
+</body>
+</html>
